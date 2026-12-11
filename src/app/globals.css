@@ -1,30 +1,65 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,300;1,400&display=swap');
 @import "tailwindcss";
+
+/* ── 영문 폰트: G마켓 산스 ──
+   unicode-range로 영문·숫자·기호에만 적용 → 한글은 Pretendard로 표시 */
+@font-face {
+  font-family: 'GMarketSans';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansLight.woff') format('woff');
+  font-weight: 300;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215;
+}
+@font-face {
+  font-family: 'GMarketSans';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansMedium.woff') format('woff');
+  font-weight: 500;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215;
+}
+@font-face {
+  font-family: 'GMarketSans';
+  src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2001@1.1/GmarketSansBold.woff') format('woff');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+2074, U+20AC, U+2122, U+2190-21FF, U+2212, U+2215;
+}
 
 * { box-sizing: border-box; }
 
 :root {
-  --px: clamp(24px, 4vw, 48px);
+  --px: clamp(12px, 1.6vw, 24px);
   --logo-h: 20px;
   --ham-h: 20px;
   --footer-clip-h: clamp(80px, 7vw, 130px);
   --footer-clip-ty: -10%;
-  --font: 'Poppins', sans-serif;
+  /* 영문: G마켓 산스 / 한글: Pretendard (GMarketSans는 unicode-range로 영문에만 적용) */
+  --font: 'GMarketSans', 'Pretendard', sans-serif;
   /* --font: 'pretendard', sans-serif; */
 }
 
-html, body { scroll-behavior: smooth; overflow-x: hidden; scrollbar-width: none; }
-
-/* ── Custom Scrollbar ── */
-::-webkit-scrollbar { width: 4px; height: 4px; }
-::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.15);
-  border-radius: 100px;
+/* 스크롤은 html(뷰포트) 하나만 사용.
+   html·body 둘 다 overflow-x: hidden 이면 body가 별도 스크롤 영역이 되어
+   새로고침 시 내부 스크롤바가 잠깐 보이는 문제 → clip 사용(스크롤 영역 생성 안 함) */
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+  scrollbar-gutter: stable; /* 스크롤바 자리는 오른쪽에만 확보 (both-edges면 왼쪽에도 빈 공간 생김) */
 }
-::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.4); }
+body {
+  overflow-x: clip;
+}
+
+/* ── 스크롤바 (itddaa 참고: 검정 · 둥근 끝, 두께 10px) — ne · mo · jji · space · career 공통 ──
+   ※ Chrome 121+는 scrollbar-width/scrollbar-color가 있으면 ::-webkit-scrollbar를 무시하므로
+     표준 속성은 ::-webkit-scrollbar를 모르는 브라우저(Firefox)에만 적용 */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #0a0a0a; border-radius: 10px; }
+::-webkit-scrollbar-thumb:hover { background: #333; }
 ::-webkit-scrollbar-corner { background: transparent; }
-* { scrollbar-width: thin; scrollbar-color: rgba(0,0,0,0.15) transparent; }
+@supports not selector(::-webkit-scrollbar) {
+  html { scrollbar-color: #0a0a0a transparent; }
+}
 
 /* ── Nav logo circle (MO 구조 통일) ── */
 .nav-logo-inner {
@@ -39,6 +74,17 @@ html, body { scroll-behavior: smooth; overflow-x: hidden; scrollbar-width: none;
   transition: background 0.2s ease;
 }
 .nav-logo-inner:hover { background: rgba(0, 0, 0, 0.06); }
+/* 로고 클릭 영역 확장 — 헤더 위·아래 끝, 화면 왼쪽 끝까지.
+   헤더(z-index 100)가 본문 위에 있으므로 아래 항목과 겹쳐도 로고(Home)가 우선 클릭됨 */
+.nav-logo-inner { position: relative; }
+.nav-logo-inner::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  bottom: -20px;
+  left: calc(-1 * var(--px, 24px));
+  right: -40px;
+}
 
 body {
   /* font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
@@ -48,13 +94,29 @@ body {
   -moz-osx-font-smoothing: grayscale;
   cursor: none;
   letter-spacing: -0.04em;
+  /* 밑줄이 글자와 겹치는 부분에서 끊겨 점선처럼 보이는 현상 방지 */
+  text-decoration-skip-ink: none;
+}
+
+/* 링크 밑줄: 글자와 간격을 두고 이어지는 실선 */
+.link-ul {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.14em;
+  text-decoration-skip-ink: none;
 }
 
 a, li { letter-spacing: -.05em; }
+footer a { letter-spacing: inherit; } /* 푸터 링크는 푸터 자간(-3%) 따름 */
 .menu { letter-spacing: -.11em; }
 
+/* 햄버거 메뉴 열렸을 때 뒤 페이지 스크롤 잠금 */
+html:has(body.menu-open) { overflow: hidden; }
+/* 햄버거 메뉴 열리면 Top 버튼 숨김 */
+body.menu-open .top-btn { opacity: 0 !important; pointer-events: none !important; }
+
 @media (max-width: 480px) {
-  :root { --px: 20px; }
+  :root { --px: 16px; }
 }
 @media (pointer: coarse) {
   body { cursor: auto; }
@@ -109,6 +171,15 @@ a, li { letter-spacing: -.05em; }
   width: 56px;
   height: 56px;
   background: rgba(0,0,0,0.05);
+}
+
+.cursor-dot.clicked {
+  transform: translate(-50%, -50%) scale(0.75);
+}
+
+.cursor-ring.clicked {
+  transform: translate(-50%, -50%) scale(1.25);
+  background: rgba(0,0,0,0.08);
 }
 
 /* On dark background */

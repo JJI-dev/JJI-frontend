@@ -1,163 +1,54 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
+import React, { useState, useEffect } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import HamburgerMenu from '@/components/HamburgerMenu';
+import { MenuGroup, ExtraLinks, JJI_LINKS, NE_GROUP, MO_GROUP } from '@/components/SiteNav';
 
 export default function Home() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [visible,  setVisible]  = useState(false);
-  const mainRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (menuOpen) {
-      document.body.classList.add('menu-open')
-    } else {
-      document.body.classList.remove('menu-open')
-    }
-    return () => document.body.classList.remove('menu-open')
-  }, [menuOpen])
-
-  useEffect(() => {
-    const t = setTimeout(() => setVisible(true), 60);
-    return () => clearTimeout(t);
-  }, []);
+    document.body.classList.toggle('menu-open', menuOpen);
+    return () => document.body.classList.remove('menu-open');
+  }, [menuOpen]);
 
   return (
-    <div className="bg-white relative overflow-x-hidden" style={{ display: 'flex', minHeight: '100vh' }}>
+    <div className="bg-white relative overflow-x-clip" style={{ minHeight: '100vh' }}>
       <Header onMenuToggle={() => setMenuOpen(p => !p)} isMenuOpen={menuOpen} />
 
-      <main
-        ref={mainRef}
-        className="max-w-[1920px] mx-auto"
-        style={{
-          paddingTop: '80px',
-          paddingLeft: 'var(--px)',
-          paddingRight: 'var(--px)',
-          flex: 1,
-          opacity: visible ? 1 : 0,
-          transform: visible ? 'translateY(0)' : 'translateY(20px)',
-          transition: 'opacity 0.65s cubic-bezier(0.22,1,0.36,1), transform 0.65s cubic-bezier(0.22,1,0.36,1)',
-        }}
-      >
-        {/* Navigation Section */}
-        <div className="min-h-[calc(100vh-24rem)] flex items-center">
+      {/* 본문: 푸터 위를 덮고 올라가도록 z-index + 흰 배경 (푸터 reveal 효과) */}
+      <div className="relative z-[1] bg-white">
+        <main
+          className="max-w-[1920px] mx-auto"
+          style={{ paddingTop: 80, paddingLeft: 'var(--px)', paddingRight: 'var(--px)', paddingBottom: 'clamp(80px, 12vw, 230px)' }}
+        >
+          {/*
+            데스크탑(lg~): 2컬럼 (왼쪽 68 : 오른쪽 32) — 가운데 축 기준
+              1행: (빈칸)                 | JJI
+              2행: NE (오른쪽 정렬)       | MO
+              3행: 외부 링크 (오른쪽 정렬) | (빈칸)
+            모바일: 1컬럼 세로 쌓기 (왼쪽 정렬)
+          */}
+          <div
+            className="grid grid-cols-1 lg:grid-cols-[minmax(0,68fr)_minmax(0,32fr)] lg:gap-x-[clamp(24px,2.7vw,52px)]"
+            style={{ rowGap: 'clamp(48px, 4.7vw, 90px)', paddingTop: 'clamp(40px, 6vw, 115px)' }}
+          >
+            <div className="hidden lg:block" />
+            <MenuGroup label="JJI" items={JJI_LINKS} align="left" delay={0.05} />
 
-          {/* 모바일: 1컬럼 세로 스택 / 데스크탑: 4컬럼 그리드 */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 w-full">
+            <MenuGroup {...NE_GROUP} align="right" delay={0.12} />
+            <MenuGroup {...MO_GROUP} align="left" delay={0.19} />
 
-            {/* Column 1: ABOUT / PORTFOLIO */}
-            <div
-              className="flex flex-col gap-1"
-              style={{
-                opacity: visible ? 1 : 0,
-                transform: visible ? 'translateY(0)' : 'translateY(24px)',
-                transition: 'opacity 0.65s cubic-bezier(0.22,1,0.36,1) 0.05s, transform 0.65s cubic-bezier(0.22,1,0.36,1) 0.05s',
-              }}
-            >
-              <Link href="/about" className="menu text-4xl md:text-5xl lg:text-6xl font-medium underline decoration-2 underline-offset-4 hover:opacity-60 transition-opacity leading-tight cursor-pointer">
-                ABOUT
-              </Link>
-              <Link href="/portfolio" className="menu text-4xl md:text-5xl lg:text-6xl font-medium underline decoration-2 underline-offset-4 hover:opacity-60 transition-opacity leading-tight cursor-pointer">
-                PORTFOLIO
-              </Link>
-            </div>
-
-            
-
-            {/* Column 2: NE + Services */}
-            <div
-              className="space-y-3"
-              style={{
-                opacity: visible ? 1 : 0,
-                transform: visible ? 'translateY(0)' : 'translateY(24px)',
-                transition: 'opacity 0.65s cubic-bezier(0.22,1,0.36,1) 0.19s, transform 0.65s cubic-bezier(0.22,1,0.36,1) 0.19s',
-              }}
-            >
-              <a href="https://ne.jji.kr" target="_blank" rel="noopener noreferrer"
-                className="menu block text-4xl md:text-5xl lg:text-6xl font-medium underline decoration-2 underline-offset-4 hover:opacity-60 transition-opacity leading-tight cursor-pointer">
-                NE
-              </a>
-              <ul className="space-y-1 text-base md:text-xl lg:text-xl text-gray-400">
-                <li>3D</li>
-                <li>Illustration</li>
-                <li>Graphics</li>
-                <li>Video</li>
-                <li>Design</li>
-              </ul>
-            </div>
-
-            {/* Column 3: MO + Services */}
-            <div
-              className="space-y-3"
-              style={{
-                opacity: visible ? 1 : 0,
-                transform: visible ? 'translateY(0)' : 'translateY(24px)',
-                transition: 'opacity 0.65s cubic-bezier(0.22,1,0.36,1) 0.12s, transform 0.65s cubic-bezier(0.22,1,0.36,1) 0.12s',
-              }}
-            >
-              <a href="https://mo.jji.kr" target="_blank" rel="noopener noreferrer"
-                className="menu block text-4xl md:text-5xl lg:text-6xl font-medium underline decoration-2 underline-offset-4 hover:opacity-60 transition-opacity leading-tight cursor-pointer">
-                MO
-              </a>
-              <ul className="space-y-1 text-base md:text-xl lg:text-xl text-gray-400">
-                <li>Commerce</li>
-                <li>Brand</li>
-                <li>Product</li>
-              </ul>
-            </div>
-            {/* Column 4: PROJECT REQUEST / SPACE / CAREER */}
-            <div
-              className="flex flex-col gap-4"
-              style={{
-                opacity: visible ? 1 : 0,
-                transform: visible ? 'translateY(0)' : 'translateY(24px)',
-                transition: 'opacity 0.65s cubic-bezier(0.22,1,0.36,1) 0.26s, transform 0.65s cubic-bezier(0.22,1,0.36,1) 0.26s',
-              }}
-            >
-              <a href="https://req.jji.kr" target="_blank" rel="noopener noreferrer"
-                className="menu block text-4xl md:text-5xl lg:text-6xl font-medium underline decoration-2 underline-offset-4 hover:opacity-60 transition-opacity leading-tight cursor-pointer">
-                PROJECT REQUEST
-              </a>
-              <div className='flex flex-col gap-2 '>
-              <div className="flex gap-1 sm:gap-2 lg:gap-28 pb-4 lg:pb-0">
-                <a href="https://career.jji.kr" target="_blank" rel="noopener noreferrer"
-                    className="menu block text-2xl md:text-2xl lg:text-2xl font-medium underline decoration-2 underline-offset-4 hover:opacity-60 transition-opacity leading-tight cursor-pointer">
-                    CAREER
-                  </a>
-                  <a href="https://cv.jji.kr/pm" target="_blank" rel="noopener noreferrer"
-                    className="menu block text-2xl md:text-2xl lg:text-2xl font-medium underline decoration-2 underline-offset-4 hover:opacity-60 transition-opacity leading-tight cursor-pointer">
-                    CV
-                  </a>
-              </div>
-              <a href="https://space.jji.kr" target="_blank" rel="noopener noreferrer"
-                  className="menu block text-2xl md:text-2xl lg:text-2xl font-medium underline decoration-2 underline-offset-4 hover:opacity-60 transition-opacity leading-tight cursor-pointer">
-                  SPACE
-                </a>
-              </div>
-              
-            </div>
-
+            <ExtraLinks delay={0.26} />
           </div>
-        </div>
+        </main>
+      </div>
 
-        <Footer />
-      </main>
+      <Footer variant="main" />
 
       <HamburgerMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
-
-      {/* 전체 페이지(body)의 스크롤바를 숨기는 글로벌 CSS 추가 */}
-      <style jsx global>{`
-        body {
-          -ms-overflow-style: none; /* IE and Edge */
-          scrollbar-width: none; /* Firefox */
-        }
-        body::-webkit-scrollbar {
-          display: none; /* Chrome, Safari, Opera */
-        }
-      `}</style>
     </div>
   );
 }

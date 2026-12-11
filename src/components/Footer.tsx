@@ -1,116 +1,213 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+/*
+  푸터
+  - variant="main": 메인 페이지 전용 (Route / Main hub)
+  - variant="sub" : 그 외 모든 페이지 (상단에 사이트 메뉴 + Pages / Creative Studio)
+
+  스크롤 효과 (curtain reveal, 참고: esrbespoke.au/contact):
+  - 푸터는 완성된 상태로 화면 맨 아래에 고정(sticky)되어 있고, 본문(z-index 1, 흰 배경)이
+    커튼처럼 위로 걷히면서 그 밑의 푸터가 드러남. 푸터 자체는 움직이지 않음
+  - 그래서 푸터가 화면 높이 안에 들어오도록 글자 크기를 vh 기준으로 제한
+    (그래도 화면보다 크면 — 모바일 등 — 위쪽이 가려지므로 sticky 해제 → 일반 스크롤)
+  - 사용하는 쪽: 본문을 `relative z-[1] bg-white` 로 감싸고, 그 바로 다음에 <Footer /> 배치
+*/
+import React, { useState, useEffect, useRef } from 'react';
+import { MenuGroup, ExtraLinks, JJI_LINKS, NE_GROUP, MO_GROUP } from '@/components/SiteNav';
+
+/* 푸터 폰트: Zalando Sans (layout.tsx에서 로드), 자간 -3% */
+const FOOTER_FONT = "'Zalando Sans', 'Pretendard', sans-serif";
+
+const TEXT: React.CSSProperties = {
+  fontSize: 'clamp(15px, 1.25vw, 24px)',
+  fontWeight: 300,
+  lineHeight: 1.45,
+};
+
+const UNDERLINE: React.CSSProperties = {
+  textDecoration: 'underline',
+  textUnderlineOffset: '0.15em',
+  textDecorationThickness: '1px',
+};
+
+const SITES = [
+  { name: 'JJI', href: 'https://jji.kr', current: true },
+  { name: 'NE', href: 'https://ne.jji.kr' },
+  { name: 'MO', href: 'https://mo.jji.kr' },
+  { name: 'CAREER', href: 'https://career.jji.kr' },
+  { name: 'SPACE', href: 'https://space.jji.kr' },
+];
 
 const KoreanTime = () => {
-  const [currentTime, setCurrentTime] = useState('');
+  const [currentTime, setCurrentTime] = useState('00 : 00 : 00');
 
   useEffect(() => {
-    const updateKoreanTime = () => {
-      const now = new Date();
-      const koreanTime = new Intl.DateTimeFormat('ko-KR', {
+    const update = () => {
+      const t = new Intl.DateTimeFormat('ko-KR', {
         timeZone: 'Asia/Seoul',
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
-        hour12: false
-      }).format(now);
-      setCurrentTime(koreanTime.replace(/:/g, ' : '));
+        hour12: false,
+      }).format(new Date());
+      setCurrentTime(t.replace(/:/g, ' : '));
     };
-
-    updateKoreanTime();
-    const interval = setInterval(updateKoreanTime, 1000);
-    return () => clearInterval(interval);
+    update();
+    const id = setInterval(update, 1000);
+    return () => clearInterval(id);
   }, []);
 
-  return <p className="text-lg md:text-xl lg:text-xl font-light ">{currentTime}</p>;
+  return <span style={{ fontVariantNumeric: 'tabular-nums' }}>{currentTime}</span>;
 };
 
-const BottomLogo = () => {
-  return (
-    <div style={{
-      overflow: 'hidden',
-      // height: 'var(--footer-clip-h, clamp(80px, 7vw, 130px))', 
-      marginLeft: 'calc(-1 * var(--px))',
-      marginRight: 'calc(-1 * var(--px))',
-    }}>
-      <div style={{  }}>
-        <svg viewBox="0 0 1920 173" fill="none" xmlns="http://www.w3.org/2000/svg" style={{ width: '100%', height: 'auto', display: 'block' }}>
-          <g clipPath="url(#clip0_143_25)">
-            <path d="M1894.75 248.5C1757.9 248.5 1698.75 209.65 1698.75 124.25C1698.75 38.85 1757.9 0 1894.75 0C2031.6 0 2090.75 38.85 2090.75 124.25C2090.75 209.65 2031.6 248.5 1894.75 248.5ZM1894.75 187.6C1990.3 187.6 2018.3 170.45 2018.3 124.25C2018.3 78.05 1990.3 60.9 1894.75 60.9C1798.85 60.9 1769.8 78.05 1769.8 124.25C1769.8 170.45 1798.85 187.6 1894.75 187.6Z" fill="black"/>
-            <path d="M1282.22 243.6H1211.17V4.90015H1297.62L1440.42 185.15L1582.87 4.90015H1667.92V243.6H1596.87V89.2502L1475.42 243.6H1403.67L1282.22 89.2502V243.6Z" fill="black"/>
-            <path d="M1176.94 243.6H858.44V4.90015H1176.94V60.5502H929.49V100.1H1170.29V145.95H929.49V187.95H1176.94V243.6Z" fill="black"/>
-            <path d="M534.373 243.6H463.323V4.90015H544.523L749.623 166.25V4.90015H820.673V243.6H741.223L534.373 79.4501V243.6Z" fill="black"/>
-            <path d="M425.682 243.6H354.632V4.90015H425.682V243.6Z" fill="black"/>
-            <path d="M170.515 187.95C236.315 187.95 249.265 171.85 249.265 136.85V4.90015H320.315V137.2C320.315 205.8 285.665 248.85 172.965 248.85C137.265 248.85 102.965 243.95 76.3652 235.2L92.4652 177.45C115.915 184.45 147.415 187.95 170.515 187.95Z" fill="black"/>
-            <path d="M-76.6039 187.95C-10.8039 187.95 2.14612 171.85 2.14612 136.85V4.90015H73.1961V137.2C73.1961 205.8 38.5461 248.85 -74.1539 248.85C-109.854 248.85 -144.154 243.95 -170.754 235.2L-154.654 177.45C-131.204 184.45 -99.7039 187.95 -76.6039 187.95Z" fill="black"/>
-          </g>
-          <defs>
-            <clipPath id="clip0_143_25">
-              <rect width="1920" height="176" fill="white"/>
-            </clipPath>
-          </defs>
-        </svg>
+/* 큰 JJI-HUB 로고 — 글자를 가로 전체에 균등 배치 */
+const BigTitle = () => (
+  <div
+    aria-label="JJI-HUB"
+    className="flex justify-between items-end select-none"
+    style={{
+      fontSize: 'clamp(56px, min(17vw, 24vh), 360px)', // 화면 높이 안에 들어오도록 vh로도 제한
+      fontWeight: 200, // Zalando Sans 최소 굵기
+      lineHeight: 0.8,
+      letterSpacing: 0,
+      padding: '0 clamp(8px, 3.5vw, 72px)',
+    }}
+  >
+    {'JJI-HUB'.split('').map((ch, i) => (
+      <span key={i} aria-hidden>{ch}</span>
+    ))}
+  </div>
+);
+
+/* 서브 페이지 푸터 상단: 사이트 메뉴 (화면 높이 안에 들어오도록 vh로도 제한) */
+const NAV_SIZE = 'clamp(1.5rem, min(2.9vw, 4.4vh), 3.5rem)';
+const EXTRA_SIZE = 'clamp(1rem, min(1.45vw, 2.4vh), 1.75rem)';
+const FooterNav = () => (
+  <div
+    className="w-full max-w-[1920px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-y-12 lg:gap-x-[clamp(24px,2.6vw,52px)]"
+    // 위 여백: 고정 헤더(80px) + 여유 → 푸터 전체가 보일 때 화면 위쪽에 딱 붙지 않게
+    style={{ padding: 'calc(80px + clamp(16px, 3vh, 56px)) var(--px) clamp(32px, 6vh, 120px)', fontFamily: 'var(--font)' }}
+  >
+    {/* 왼쪽 절반: JJI(왼쪽) ··· NE(가운데 축에 오른쪽 정렬) */}
+    <div className="flex flex-col gap-12 lg:flex-row lg:justify-between lg:items-start">
+      {/* NE의 설명 한 줄만큼 내려서 큰 메뉴 첫 줄 높이를 맞춤 */}
+      <div className="lg:pt-[16px]">
+        <MenuGroup label="JJI" items={JJI_LINKS} align="left" reveal={false} size={NAV_SIZE} />
+      </div>
+      <MenuGroup {...NE_GROUP} align="right" reveal={false} size={NAV_SIZE} />
+    </div>
+    {/* 오른쪽 절반: MO(가운데 축에 왼쪽 정렬) ··· 외부 링크 */}
+    <div className="flex flex-col gap-12 lg:flex-row lg:justify-between lg:items-start lg:pr-[clamp(0px,6.5vw,125px)]">
+      <MenuGroup {...MO_GROUP} align="left" reveal={false} size={NAV_SIZE} />
+      <div className="lg:pt-[10px]">
+        <ExtraLinks reveal={false} size={EXTRA_SIZE} />
       </div>
     </div>
-  );
-};
+  </div>
+);
 
-export default function Footer() {
-  const socialLinks = [
-    { name: 'LinkedIn', href: 'https://linkedin.com/in/예진-조-75bb002b4' },
-    { name: 'Brunch', href: 'https://brunch.co.kr/@ebf20674d3f546c' },
-    { name: 'X (NE)', href: 'https://x.com/jji__ne' },
-    { name: 'X (MO)', href: 'https://x.com/jji__mo' },
-    { name: 'Instagram (NE)', href: 'https://www.instagram.com/jji_ne_' },
-    { name: 'Instagram (MO)', href: 'https://www.instagram.com/jji_mo_' }
-  ];
+/* 푸터 높이가 화면 안에 들어오는지 (curtain reveal 가능 여부) */
+function useFitsViewport(ref: React.RefObject<HTMLElement | null>) {
+  const [fits, setFits] = useState(true);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const check = () => setFits(el.offsetHeight <= window.innerHeight);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    window.addEventListener('resize', check);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', check);
+    };
+  }, [ref]);
+  return fits;
+}
+
+export default function Footer({ variant = 'sub' }: { variant?: 'main' | 'sub' }) {
+  const isMain = variant === 'main';
+  const ref = useRef<HTMLElement>(null);
+  const fits = useFitsViewport(ref);
 
   return (
-    <footer>
-      <div className="border-t border-black mb-8 md:mb-12"></div>
-      
-      {/* Footer Info - 4 Columns */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-12 mb-12">
-        {/* Column 1: Contact */}
-        <div>
-          <h4 className="text-lg md:text-xl lg:text-2xl font-medium mb-2 ">want to see our work?</h4>
-          <a href="mailto:contact@jji.kr" className="text-lg md:text-xl lg:text-xl font-light hover:underline  cursor-pointer">
-            contact@jji.kr
-          </a>
+    <footer
+      ref={ref}
+      style={{
+        position: fits ? 'sticky' : 'relative',
+        bottom: 0,
+        zIndex: 0,
+        background: '#fff',
+        // 서브 푸터는 화면 전체 높이 → 페이지 끝에서 위쪽 본문 여백 없이 푸터만 꽉 차게 보임
+        //   (남는 공간은 메뉴와 구분선 사이에 들어감)
+        ...(isMain ? {} : { minHeight: '100vh', display: 'flex', flexDirection: 'column' as const }),
+        fontFamily: FOOTER_FONT,
+        letterSpacing: '-0.03em',
+      }}
+    >
+      {!isMain && <FooterNav />}
+      {!isMain && <div style={{ flex: 1 }} />}
+
+      {/* 구분선: 메인은 화면 끝까지, 서브는 좌우 여백 안쪽 */}
+      {isMain ? (
+        <div style={{ borderTop: '1px solid rgba(0,0,0,0.55)' }} />
+      ) : (
+        <div className="w-full max-w-[1920px] mx-auto" style={{ padding: '0 var(--px)' }}>
+          <div style={{ borderTop: '1px solid rgba(0,0,0,0.55)' }} />
         </div>
+      )}
 
-        {/* Column 2: Korea Time */}
-        <div>
-          <h4 className="text-lg md:text-xl lg:text-2xl font-medium mb-2 ">KOREA</h4>
-          <KoreanTime />
-        </div>  
-
-        {/* Column 3: Creator */}
-        <div>
-          <h4 className="text-lg md:text-xl lg:text-2xl font-medium mb-2 ">Creator</h4>
-          <p className="text-lg md:text-xl lg:text-xl font-light ">JO YEJIN</p>
-        </div>
-
-        {/* Column 4: Links */}
-        <div>
-          <h4 className="text-lg md:text-xl lg:text-2xl font-medium mb-2 ">LINK</h4>
-          <div className="text-lg md:text-xl lg:text-xl font-light space-y-1">
-            {socialLinks.map((link) => (
-              <a key={link.name} href={link.href} target="_blank" rel="noopener noreferrer" className="block hover:underline  cursor-pointer">
-                {link.name}
-              </a>
+      <div
+        className="w-full max-w-[1920px] mx-auto"
+        style={{
+          // 아래 여백은 Top 버튼(@jji/ui TopButton) 위치와 짝 — 한쪽을 바꾸면 같이 조정
+          padding: 'clamp(24px, 2.6vw, 50px) calc(var(--px) + clamp(0px, 3.2vw, 62px)) clamp(28px, 4vw, 80px)',
+        }}
+      >
+        {/* 1행: Korea 시계 / Route(Pages) */}
+        <div className="flex flex-col gap-2 md:flex-row md:justify-between md:items-baseline" style={TEXT}>
+          <p>
+            Korea:<span style={{ marginLeft: '0.6em' }}><KoreanTime /></span>
+          </p>
+          <p>
+            {isMain ? 'Route:' : 'Pages:'}{' '}
+            {SITES.map((s, i) => (
+              <React.Fragment key={s.name}>
+                <a
+                  href={s.href}
+                  {...(s.current ? { 'aria-current': 'page' as const } : { target: '_blank', rel: 'noopener noreferrer' })}
+                  className="hover:opacity-60 transition-opacity"
+                  style={s.current ? { color: '#000', ...UNDERLINE } : { color: '#c4c4c4' }}
+                >
+                  {s.name}
+                </a>
+                {i < SITES.length - 1 && <span style={{ color: '#c4c4c4' }}>, </span>}
+              </React.Fragment>
             ))}
+          </p>
+        </div>
+
+        {/* 2행: JJI-HUB */}
+        <div style={{ margin: 'clamp(24px, min(4vw, 5vh), 80px) 0 clamp(24px, min(3.6vw, 4.5vh), 70px)' }}>
+          <BigTitle />
+        </div>
+
+        {/* 3행: 하단 정보 */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:items-start" style={TEXT}>
+          <div>
+            <p>{isMain ? 'Main hub' : 'Creative Studio'}</p>
+            <a href="mailto:hello@jji.kr" className="hover:opacity-60 transition-opacity" style={UNDERLINE}>
+              hello@jji.kr
+            </a>
+          </div>
+          {/* 가운데 칸 (Privacy·Cookie Policy 자리 — 현재 비움) */}
+          <div />
+          <div className="md:text-right">
+            <p>(2026-Now)</p>
+            <p>© 2026 JJI. All Rights Reserved.</p>
           </div>
         </div>
       </div>
-
-      {/* Copyright */}
-      <div className="text-lg md:text-xl lg:text-2xl font-medium mb-8 ">
-        © COPYRIGHT 2026 JJI <br />ALL RIGHT RESERVED
-      </div>
-
-      <BottomLogo />
     </footer>
   );
 }

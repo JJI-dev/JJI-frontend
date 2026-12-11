@@ -3,21 +3,20 @@
 import { useState, useEffect } from 'react'
 
 export default function LoadingScreen() {
-  const [isVisible, setIsVisible] = useState(true)
+  const [isVisible, setIsVisible] = useState(() => {
+    if (typeof window === 'undefined') return true
+    return !sessionStorage.getItem('jji_intro_seen')
+  })
   const [isFadingOut, setIsFadingOut] = useState(false)
 
   useEffect(() => {
     // 1. 이미 로딩창을 본 유저인지 확인 (세션 스토리지 활용)
     const hasSeenIntro = sessionStorage.getItem('jji_intro_seen')
-    
-    // 이미 봤다면 애니메이션 없이 바로 컴포넌트 숨김
-    if (hasSeenIntro) {
-      setIsVisible(false)
-      return
-    }
+
+    if (hasSeenIntro) return
 
     // ★ 스크롤바 제거: 로딩 애니메이션이 도는 동안 화면 스크롤을 막습니다.
-    document.body.style.overflow = 'hidden'
+    document.documentElement.style.overflow = 'hidden'
 
     // 2. 처음 온 유저라면: 2초간 보여주고 페이드아웃 시작
     const fadeTimer = setTimeout(() => {
@@ -28,13 +27,13 @@ export default function LoadingScreen() {
     const removeTimer = setTimeout(() => {
       setIsVisible(false)
       sessionStorage.setItem('jji_intro_seen', 'true') // 봤다고 기록!
-      document.body.style.overflow = '' // ★ 스크롤바 원상복구
+      document.documentElement.style.overflow = '' // ★ 스크롤바 원상복구
     }, 2500)
 
     return () => {
       clearTimeout(fadeTimer)
       clearTimeout(removeTimer)
-      document.body.style.overflow = '' // 혹시라도 중간에 컴포넌트가 꺼지면 스크롤 복구 (안전장치)
+      document.documentElement.style.overflow = '' // 혹시라도 중간에 컴포넌트가 꺼지면 스크롤 복구 (안전장치)
     }
   }, [])
 

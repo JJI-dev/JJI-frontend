@@ -14,60 +14,100 @@ export default function CursorAnimation() {
     const ring = ringRef.current
     if (!dot || !ring) return
 
-    let mouseX = 0, mouseY = 0
-    let ringX = 0, ringY = 0
+    let pointerX = window.innerWidth / 2
+    let pointerY = window.innerHeight / 2
+    let ringX = pointerX
+    let ringY = pointerY
+    let clickTimer: number | null = null
     let raf: number
 
-    const onMove = (e: MouseEvent) => {
-      mouseX = e.clientX
-      mouseY = e.clientY
-      dot.style.left = mouseX + 'px'
-      dot.style.top = mouseY + 'px'
+    const setPosition = (el: HTMLDivElement, x: number, y: number) => {
+      el.style.left = x + 'px'
+      el.style.top = y + 'px'
+    }
+
+    const setPointer = (x: number, y: number) => {
+      pointerX = x
+      pointerY = y
+      setPosition(dot, pointerX, pointerY)
+    }
+
+    const onPointerMove = (e: PointerEvent) => {
+      setPointer(e.clientX, e.clientY)
+    }
+
+    const onMouseMove = (e: MouseEvent) => {
+      setPointer(e.clientX, e.clientY)
+    }
+
+    const onPointerDown = () => {
+      dot.classList.add('clicked')
+      ring.classList.add('clicked')
+      if (clickTimer) window.clearTimeout(clickTimer)
+      clickTimer = window.setTimeout(() => {
+        dot.classList.remove('clicked')
+        ring.classList.remove('clicked')
+        clickTimer = null
+      }, 180)
     }
 
     const animate = () => {
-      ringX += (mouseX - ringX) * 0.12
-      ringY += (mouseY - ringY) * 0.12
-      ring.style.left = ringX + 'px'
-      ring.style.top = ringY + 'px'
+      // Keep a subtle trailing effect but avoid heavy lag.
+      ringX += (pointerX - ringX) * 0.32
+      ringY += (pointerY - ringY) * 0.32
+      setPosition(ring, ringX, ringY)
       raf = requestAnimationFrame(animate)
     }
 
-    const onEnterHover = () => {
-      dot.classList.add('hovered')
-      ring.classList.add('hovered')
-    }
-    const onLeaveHover = () => {
-      dot.classList.remove('hovered')
-      ring.classList.remove('hovered')
-    }
-    const onEnterDark = () => {
-      dot.classList.add('on-dark')
-      ring.classList.add('on-dark')
-    }
-    const onLeaveDark = () => {
-      dot.classList.remove('on-dark')
-      ring.classList.remove('on-dark')
+    const setHoverState = (isHovered: boolean) => {
+      dot.classList.toggle('hovered', isHovered)
+      ring.classList.toggle('hovered', isHovered)
     }
 
-    document.addEventListener('mousemove', onMove)
+    const setDarkState = (isDark: boolean) => {
+      dot.classList.toggle('on-dark', isDark)
+      ring.classList.toggle('on-dark', isDark)
+    }
+
+    const onPointerOver = (e: Event) => {
+      const target = e.target as Element | null
+      if (!target) return
+      if (target.closest('a, button, [role="button"], .work-item')) {
+        setHoverState(true)
+      }
+      if (target.closest('.nav-overlay-panel')) {
+        setDarkState(true)
+      }
+    }
+
+    const onPointerOut = (e: Event) => {
+      const target = e.target as Element | null
+      if (!target) return
+      if (target.closest('a, button, [role="button"], .work-item')) {
+        setHoverState(false)
+      }
+      if (target.closest('.nav-overlay-panel')) {
+        setDarkState(false)
+      }
+    }
+
+    // Initial state: center cursor is visible even before first move.
+    setPosition(dot, pointerX, pointerY)
+    setPosition(ring, ringX, ringY)
+    document.addEventListener('pointermove', onPointerMove, { passive: true })
+    document.addEventListener('mousemove', onMouseMove, { passive: true })
+    document.addEventListener('pointerdown', onPointerDown, { passive: true })
+    document.addEventListener('pointerover', onPointerOver)
+    document.addEventListener('pointerout', onPointerOut)
     raf = requestAnimationFrame(animate)
 
-    const addListeners = () => {
-      document.querySelectorAll<Element>('a, button, [role="button"], .work-item').forEach(el => {
-        el.addEventListener('mouseenter', onEnterHover)
-        el.addEventListener('mouseleave', onLeaveHover)
-      })
-      document.querySelectorAll<Element>('.nav-overlay-panel').forEach(el => {
-        el.addEventListener('mouseenter', onEnterDark)
-        el.addEventListener('mouseleave', onLeaveDark)
-      })
-    }
-
-    setTimeout(addListeners, 500)
-
     return () => {
-      document.removeEventListener('mousemove', onMove)
+      document.removeEventListener('pointermove', onPointerMove)
+      document.removeEventListener('mousemove', onMouseMove)
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('pointerover', onPointerOver)
+      document.removeEventListener('pointerout', onPointerOut)
+      if (clickTimer) window.clearTimeout(clickTimer)
       cancelAnimationFrame(raf)
     }
   }, [])

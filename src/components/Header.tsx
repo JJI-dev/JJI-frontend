@@ -29,20 +29,12 @@ const Logo = () => (
 const MenuButton = ({ onClick, isOpen }: { onClick: () => void; isOpen: boolean }) => (
   <button
     onClick={onClick}
-    className="flex items-center justify-center cursor-pointer"
-    style={{ width: 44, height: 44, flexShrink: 0, background: 'none', border: 'none', padding: 0 }}
-    aria-label="Toggle menu"
+    className="flex items-center justify-end cursor-pointer hover:opacity-60 transition-opacity"
+    style={{ height: 44, flexShrink: 0, background: 'none', border: 'none', padding: 0, fontSize: 'calc(var(--logo-h, 20px) * 1.1)', lineHeight: 1, fontWeight: 400, letterSpacing: '-0.02em' /* 로고 높이(--logo-h)에 맞춘 크기 */ }}
+    aria-label={isOpen ? 'Close menu' : 'Open menu'}
+    aria-expanded={isOpen}
   >
-    <div style={{
-      transition: 'transform 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
-      transform: isOpen ? 'rotate(45deg)' : 'rotate(0deg)'
-    }}>
-      <svg width="44" height="44" viewBox="0 0 60 60" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="30" cy="30" r="29.25" fill="white" stroke="black" strokeWidth="1.5"/>
-        <rect x="20" y="28.9999" width="20" height="2" fill="black"/>
-        <rect x="29" y="39.9999" width="20" height="2" transform="rotate(-90 29 39.9999)" fill="black"/>
-      </svg>
-    </div>
+    {isOpen ? 'Close' : 'Menu'}
   </button>
 );
 
@@ -50,7 +42,7 @@ export default function Header({ onMenuToggle, isMenuOpen }: HeaderProps) {
   return (
     <header className="fixed top-0 left-0 right-0 bg-transparent" style={{ zIndex: 100 }}>
       {/* ★ 변경됨: 위아래 padding을 20px에서 18px로 줄여서 전체 높이 80px을 맞췄습니다 */}
-      <div className="max-w-[1920px] mx-auto flex justify-between items-center" style={{ padding: '18px 28px' }}>
+      <div className="max-w-[1920px] mx-auto flex justify-between items-center" style={{ padding: '18px var(--px)' }}>
         <Logo />
         <MenuButton onClick={onMenuToggle} isOpen={isMenuOpen} />
       </div>
