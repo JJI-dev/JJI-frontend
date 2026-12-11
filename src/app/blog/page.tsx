@@ -26,7 +26,7 @@ function Card({ post }: { post: BlogPost }) {
     <>
       <div className="relative overflow-hidden" style={{ aspectRatio: "1 / 1" }}>
         {/* 이미지: 살짝 확대된 상태에서 제자리로 (등장 효과) */}
-        <ItemRevealMedia className="absolute inset-0" style={{ background: "#eee" }}>
+        <ItemRevealMedia className="absolute inset-0" style={{ background: post.thumbnail ? "#eee" : post.color || "#eee" }}>
           {post.thumbnail && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={post.thumbnail} alt={post.title} loading="lazy" className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />

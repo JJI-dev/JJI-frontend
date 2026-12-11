@@ -21,6 +21,9 @@ export type BlogPost = {
 
 /* 글 목록 (최신이 위) */
 const POSTS: BlogPost[] = [
+  { id: "ai-prompt-design", slug: "ai-prompt-design", title: "AI 프롬프트는 어떻게 써야할까? - 디자인편", category: "Ai", date: "2026-11-20", color: "#B31B1B", tags: ["#AI", "#프롬프트"], excerpt: "프롬프트를 잘 쓰기 위한 기본 원칙을 정리합니다." },
+  { id: "ai-prompt-dev", slug: "ai-prompt-dev", title: "AI 프롬프트는 어떻게 써야할까? - 개발편", category: "Ai", date: "2026-11-20", color: "#B31B1B", tags: ["#AI", "#프롬프트"], excerpt: "프롬프트를 잘 쓰기 위한 기본 원칙을 정리합니다." },
+  { id: "ai-prompt-planning", slug: "ai-prompt-planning", title: "AI 프롬프트는 어떻게 써야할까? - 기획편", category: "Ai", date: "2026-11-20", color: "#B31B1B", tags: ["#AI", "#프롬프트"], excerpt: "프롬프트를 잘 쓰기 위한 기본 원칙을 정리합니다." },
   {
     id: "sql-for-pm",
     slug: "sql-for-pm",
