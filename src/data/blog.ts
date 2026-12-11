@@ -1,7 +1,6 @@
 /*
   JJI 블로그 글 목록
-  ※ 지금은 레이아웃 확인용 예시 데이터입니다. 실제 글로 교체하세요.
-  - 본문: content/blog/{slug}.mdx  (현재 sample-1.mdx 만 존재 — 없으면 상세에 '준비 중' 표시)
+  - 본문: content/blog/{slug}.mdx  (없으면 상세에 '준비 중' 표시)
   - 목록 카드 클릭 → /blog/{slug} (상세는 @jji/ui PostDetail, ne·mo 블로그와 동일)
   - category: 상단 탭에 자동으로 표시 (All(개수) + 카테고리들)
   - thumbnail: 이미지 주소 (없으면 회색 박스)
@@ -20,9 +19,7 @@ export type BlogPost = {
   textColor?: string;
 };
 
-const SAMPLE_CATEGORIES = ["Blog A", "Blog B"];
-
-/* 실제 글 (최신이 위) — 아래 예시 데이터보다 앞에 표시 */
+/* 글 목록 (최신이 위) */
 const POSTS: BlogPost[] = [
   {
     id: "sql-for-pm",
@@ -50,14 +47,7 @@ const POSTS: BlogPost[] = [
   },
 ];
 
-const SAMPLE_POSTS: BlogPost[] = Array.from({ length: 9 }, (_, i) => ({
-  id: `sample-${i + 1}`,
-  slug: `sample-${i + 1}`,
-  title: i === 0 ? "AI 프롬프트는 어떻게 써야할까?" : "제목이랍니다",
-  category: SAMPLE_CATEGORIES[i % SAMPLE_CATEGORIES.length],
-  ...(i === 0 ? { color: "#B31B1B", tags: ["#AI", "#프롬프트"], excerpt: "프롬프트를 잘 쓰기 위한 기본 원칙을 정리합니다." } : {}),
-}));
 
-export const blogPosts: BlogPost[] = [...POSTS, ...SAMPLE_POSTS];
+export const blogPosts: BlogPost[] = POSTS;
 
 export const getPostBySlug = (slug: string) => blogPosts.find((p) => p.slug === slug);
