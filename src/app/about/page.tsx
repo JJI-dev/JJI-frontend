@@ -22,6 +22,7 @@ import {
 } from "framer-motion";
 import PageShell from "@/components/PageShell";
 import { Arrow } from "@/components/SiteNav";
+import CopyEmail from "@/components/CopyEmail";
 
 /* ── 문구 ───────────────────────────────── */
 const HERO_SUB = ["기획도 하고, 그림도 그리고,", "코드도 짭니다."];
@@ -425,7 +426,7 @@ function Contact() {
       </motion.a>
 
       <div className="flex flex-wrap items-end justify-between gap-6" style={{ fontSize: "clamp(18px, 1.5vw, 28px)", fontWeight: 500, letterSpacing: "-0.04em" }}>
-        <a href={`mailto:${EMAIL}`} className="link-ul">{EMAIL}</a>
+        <CopyEmail email={EMAIL} className="link-ul" />
         <a href="https://req.jji.kr" target="_blank" rel="noopener noreferrer" className="md:hidden link-ul" style={{ fontFamily: "'Pretendard', sans-serif" }}>프로젝트 의뢰하기 ↗</a>
         <span style={{ ...LABEL, color: "#8a8a8a" }}>(Seoul, Korea)</span>
       </div>

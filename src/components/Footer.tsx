@@ -14,6 +14,7 @@
 */
 import React, { useState, useEffect, useRef } from 'react';
 import { MenuGroup, ExtraLinks, JJI_LINKS, NE_GROUP, MO_GROUP } from '@/components/SiteNav';
+import CopyEmail from "@/components/CopyEmail";
 
 /* 푸터 폰트: Zalando Sans (layout.tsx에서 로드), 자간 -3% */
 const FOOTER_FONT = "'Zalando Sans', 'Pretendard', sans-serif";
@@ -196,9 +197,7 @@ export default function Footer({ variant = 'sub' }: { variant?: 'main' | 'sub' }
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:items-start" style={TEXT}>
           <div>
             <p>{isMain ? 'Main hub' : 'Creative Studio'}</p>
-            <a href="mailto:hello@jji.kr" className="hover:opacity-60 transition-opacity" style={UNDERLINE}>
-              hello@jji.kr
-            </a>
+            <CopyEmail email="hello@jji.kr" className="hover:opacity-60 transition-opacity" style={UNDERLINE} />
           </div>
           {/* 가운데 칸 (Privacy·Cookie Policy 자리 — 현재 비움) */}
           <div />
