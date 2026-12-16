@@ -21,6 +21,18 @@ export type BlogPost = {
 
 /* 글 목록 (최신이 위) */
 const POSTS: BlogPost[] = [
+  {
+    id: "native-cross-hybrid-app",
+    slug: "native-cross-hybrid-app",
+    title: "네이티브 · 크로스플랫폼 · 하이브리드 앱 차이 한눈에 비교",
+    category: "PM",
+    date: "2026-12-17",
+    excerpt: "면접에서 반대로 말했던 네이티브와 크로스플랫폼. 세 가지 앱 개발 방식의 차이와 선택 기준, 기획자가 확인해야 할 것들을 정리했다.",
+    tags: ["#앱", "#네이티브", "#크로스플랫폼", "#하이브리드", "#웹뷰", "#PM"],
+    thumbnail: "/blog/native-cross-hybrid-app.jpg",
+    color: "#3D2BBF",
+    textColor: "#FFFFFF",
+  },
   { id: "ai-prompt-design", slug: "ai-prompt-design", title: "AI 프롬프트는 어떻게 써야할까? - 디자인편", category: "Ai", date: "2026-11-20", color: "#B31B1B", tags: ["#AI", "#프롬프트"], excerpt: "프롬프트를 잘 쓰기 위한 기본 원칙을 정리합니다." },
   { id: "ai-prompt-dev", slug: "ai-prompt-dev", title: "AI 프롬프트는 어떻게 써야할까? - 개발편", category: "Ai", date: "2026-11-20", color: "#B31B1B", tags: ["#AI", "#프롬프트"], excerpt: "프롬프트를 잘 쓰기 위한 기본 원칙을 정리합니다." },
   { id: "ai-prompt-planning", slug: "ai-prompt-planning", title: "AI 프롬프트는 어떻게 써야할까? - 기획편", category: "Ai", date: "2026-11-20", color: "#B31B1B", tags: ["#AI", "#프롬프트"], excerpt: "프롬프트를 잘 쓰기 위한 기본 원칙을 정리합니다." },

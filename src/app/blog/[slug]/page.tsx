@@ -7,6 +7,7 @@ import fs from "fs/promises";
 import path from "path";
 import matter from "gray-matter";
 import { MDXRemote } from "next-mdx-remote/rsc";
+import remarkGfm from "remark-gfm"; // 표(| a | b |) 등 GFM 문법
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { PostDetail } from "@jji/ui";
@@ -59,7 +60,7 @@ export default async function BlogDetailPage({ params }: Params) {
         labels={{ toc: "목차" }}
         backLink={{ href: "/blog", label: "← 목록으로" }}
       >
-        {content ? <MDXRemote source={content} /> : <p>준비 중인 글입니다.</p>}
+        {content ? <MDXRemote source={content} options={{ mdxOptions: { remarkPlugins: [remarkGfm] } }} /> : <p>준비 중인 글입니다.</p>}
       </PostDetail>
     </PageShell>
   );
